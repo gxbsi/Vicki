@@ -318,9 +318,7 @@ export default function Puzzle({ onNext }: Props) {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={softSpring}
             >
-              <p className="reveal-text">
-                Der 26. November. Seitdem <em>wir zwei</em>.
-              </p>
+              <p className="reveal-text">Der 26. November.</p>
               <p className="reveal-sub">Vier Ziffern. Tag und Monat.</p>
             </motion.div>
           )}
