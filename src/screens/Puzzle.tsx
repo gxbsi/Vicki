@@ -1,10 +1,4 @@
-import {
-  AnimatePresence,
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-} from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useMemo, useRef, useState } from 'react'
 import Burst from '../components/Burst'
 import { softSpring, spring, transitionFor, vibrate } from '../motion'
@@ -28,7 +22,7 @@ const STEPS: Step[] = [
   {
     id: 'month',
     title: 'Und welcher Monat?',
-    hint: 'Wische durch die Monate.',
+    hint: 'Tippe den richtigen Monat.',
     chip: 'November',
   },
   {
@@ -41,20 +35,12 @@ const STEPS: Step[] = [
     id: 'seal',
     title: 'Erinnerung speichern',
     hint: 'Tippe dreimal auf den Leuchtturm.',
-    chip: 'wir zwei',
+    chip: '',
   },
 ]
 
 const DAYS = [18, 21, 24, 26, 29]
-const MONTHS = [
-  'Januar',
-  'März',
-  'Mai',
-  'Juli',
-  'September',
-  'November',
-  'Dezember',
-]
+const MONTHS = ['März', 'Juni', 'September', 'November', 'Dezember', 'Januar']
 
 export default function Puzzle({ onNext }: Props) {
   const reduced = useReducedMotion()
@@ -62,19 +48,14 @@ export default function Puzzle({ onNext }: Props) {
   const [chips, setChips] = useState<string[]>([])
   const [flash, setFlash] = useState(false)
   const [wrongDay, setWrongDay] = useState<number | null>(null)
-  const [monthWrong, setMonthWrong] = useState(false)
-  const [monthIndex, setMonthIndex] = useState(0)
+  const [wrongMonth, setWrongMonth] = useState<string | null>(null)
   const [holdProgress, setHoldProgress] = useState(0)
   const [holding, setHolding] = useState(false)
   const [taps, setTaps] = useState(0)
   const [burst, setBurst] = useState(false)
-  const [swipeGlow, setSwipeGlow] = useState(0)
 
   const holdRaf = useRef<number | null>(null)
   const completing = useRef(false)
-  const monthRef = useRef<HTMLDivElement>(null)
-  const dragX = useMotionValue(0)
-  const getMonthWidth = () => monthRef.current?.offsetWidth ?? 280
 
   const step = STEPS[stepIndex]
   const done = chips.length === STEPS.length
@@ -94,9 +75,8 @@ export default function Puzzle({ onNext }: Props) {
       setHoldProgress(0)
       setHolding(false)
       setTaps(0)
-      setSwipeGlow(0)
       setWrongDay(null)
-      setMonthWrong(false)
+      setWrongMonth(null)
       if (next.length < STEPS.length) {
         setStepIndex((i) => i + 1)
       }
@@ -115,26 +95,14 @@ export default function Puzzle({ onNext }: Props) {
     }
   }
 
-  const snapMonth = (index: number) => {
-    const clamped = Math.max(0, Math.min(MONTHS.length - 1, index))
-    setMonthIndex(clamped)
-    animate(dragX, -clamped * getMonthWidth(), softSpring)
-  }
-
-  const onMonthDragEnd = () => {
+  const pickMonth = (month: string) => {
     if (step?.id !== 'month') return
-    const w = getMonthWidth()
-    snapMonth(Math.round(-dragX.get() / w))
-    setSwipeGlow(0)
-  }
-
-  const confirmMonth = () => {
-    if (step?.id !== 'month') return
-    if (MONTHS[monthIndex] === 'November') completeStep()
-    else {
-      setMonthWrong(true)
+    if (month === 'November') {
+      completeStep()
+    } else {
+      setWrongMonth(month)
       vibrate(20)
-      window.setTimeout(() => setMonthWrong(false), 420)
+      window.setTimeout(() => setWrongMonth(null), 420)
     }
   }
 
@@ -239,62 +207,21 @@ export default function Puzzle({ onNext }: Props) {
               exit={{ opacity: 0, x: -40 }}
               transition={softSpring}
             >
-              <motion.div
-                className={`month-wheel ${monthWrong ? 'is-wrong' : ''}`}
-                style={{ ['--swipe' as string]: String(swipeGlow) }}
-                animate={monthWrong ? { x: [0, -10, 10, -8, 6, 0] } : { x: 0 }}
-                transition={{ duration: 0.42 }}
-              >
-                <button
-                  type="button"
-                  className="month-nav"
-                  aria-label="Vorheriger Monat"
-                  onClick={() => snapMonth(monthIndex - 1)}
-                >
-                  ‹
-                </button>
-                <div ref={monthRef} style={{ flex: 1, overflow: 'hidden' }}>
-                  <motion.div
-                    className="month-track"
-                    style={{ x: dragX }}
-                    drag="x"
-                    dragConstraints={{
-                      left: -(MONTHS.length - 1) * getMonthWidth(),
-                      right: 0,
-                    }}
-                    dragElastic={0.12}
-                    onDrag={(_, info) => {
-                      setSwipeGlow(Math.min(1, Math.abs(info.offset.x) / 90))
-                    }}
-                    onDragEnd={onMonthDragEnd}
+              <div className="month-grid">
+                {MONTHS.map((m) => (
+                  <motion.button
+                    key={m}
+                    type="button"
+                    className={`month-chip ${wrongMonth === m ? 'is-wrong' : ''} ${m === 'November' ? 'is-special' : ''}`}
+                    onClick={() => pickMonth(m)}
+                    animate={wrongMonth === m ? { x: [0, -10, 10, -8, 6, 0] } : { x: 0 }}
+                    transition={{ duration: 0.42 }}
+                    whileTap={{ scale: 0.94 }}
                   >
-                    {MONTHS.map((m, i) => (
-                      <span
-                        key={m}
-                        className={`month-item ${i === monthIndex ? 'is-active' : ''}`}
-                      >
-                        {m}
-                      </span>
-                    ))}
-                  </motion.div>
-                </div>
-                <button
-                  type="button"
-                  className="month-nav"
-                  aria-label="Nächster Monat"
-                  onClick={() => snapMonth(monthIndex + 1)}
-                >
-                  ›
-                </button>
-              </motion.div>
-              <motion.button
-                type="button"
-                className="cta cta-compact"
-                onClick={confirmMonth}
-                whileTap={{ scale: 0.96 }}
-              >
-                Passt
-              </motion.button>
+                    {m}
+                  </motion.button>
+                ))}
+              </div>
             </motion.div>
           )}
 
@@ -419,7 +346,7 @@ export default function Puzzle({ onNext }: Props) {
 
         <div className="fragments">
           <AnimatePresence>
-            {chips.map((c) => (
+            {chips.filter(Boolean).map((c) => (
               <motion.span
                 key={c}
                 layoutId={`chip-${c}`}

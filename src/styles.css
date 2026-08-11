@@ -552,72 +552,32 @@ button {
   background: rgba(255, 100, 140, 0.18);
 }
 
-.month-wheel {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
-  padding: 22px 16px;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, calc(0.08 + var(--swipe, 0) * 0.25));
-  box-shadow: 0 0 0 calc(var(--swipe, 0) * 12px) rgba(242, 184, 200, 0.08);
-  touch-action: none;
-  overflow: hidden;
-  position: relative;
-}
-
-.month-wheel.is-wrong {
-  border-color: #ff7a9a;
-}
-
-.month-nav {
-  opacity: 0.75;
-  font-size: 1.4rem;
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  color: var(--adria-light);
-}
-
-.month-nav:active {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.month-current {
-  font-family: var(--font-display);
-  font-size: 1.7rem;
-  flex: 1;
-  min-width: 10ch;
-  text-align: center;
-}
-
-.month-track {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-}
-
-.month-item {
-  flex: 0 0 auto;
   width: 100%;
-  min-width: 100%;
-  text-align: center;
-  font-family: var(--font-display);
-  font-size: 1.7rem;
-  opacity: 0.35;
-  transform: scale(0.92);
-  transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
-.month-item.is-active {
-  opacity: 1;
-  transform: scale(1);
+.month-chip {
+  min-height: 56px;
+  padding: 12px 10px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--foam);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.month-chip.is-special {
+  border-color: rgba(242, 184, 200, 0.35);
+}
+
+.month-chip.is-wrong {
+  border-color: #ff7a9a;
+  background: rgba(255, 100, 140, 0.18);
 }
 
 .hold-orb {
@@ -1032,6 +992,35 @@ button {
   color: var(--muted);
   font-weight: 300;
   font-size: 1.02rem;
+}
+
+.moon-scene {
+  width: 100%;
+  margin: 8px auto 0;
+  overflow: visible;
+}
+
+.moon-scene svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.moon-body,
+.moon-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.moon-line {
+  margin: 4px 0 0 !important;
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.2rem !important;
+  color: var(--gold) !important;
+  line-height: 1.35 !important;
 }
 
 .signoff {

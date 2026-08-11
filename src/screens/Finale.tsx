@@ -8,6 +8,7 @@ import {
 } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import Burst from '../components/Burst'
+import Moon from '../components/Moon'
 import SplitText from '../components/SplitText'
 import { softSpring, spring, transitionFor } from '../motion'
 
@@ -65,8 +66,8 @@ export default function Finale({ onNext }: Props) {
   }
 
   const letterLines = [
-    'Vicki, ich mag die normalen Tage mit dir. Morgen wird keiner davon.',
-    'Mit dir ist alles leichter. Freu mich auf Grado.',
+    'Vicki, ich vermiss dich sehr. Du bist das Beste, was mir passiert ist.',
+    'Bin so froh, dich zu haben — und ich freu mich schon so auf unseren ersten Urlaub.',
   ]
 
   return (
@@ -176,6 +177,16 @@ export default function Finale({ onNext }: Props) {
                 {line}
               </motion.p>
             ))}
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={transitionFor(reduced, { ...softSpring, delay: 0.7 })}
+            >
+              <Moon />
+              <p className="moon-line">Liebe dich von da bis zum Mond und zurück.</p>
+            </motion.div>
+
             <motion.p
               className="signoff"
               initial={{ opacity: 0, y: 10 }}
