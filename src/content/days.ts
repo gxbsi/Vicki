@@ -175,7 +175,7 @@ const entries: Day[] = [
     motif: "schaeumer",
     giftName: "Milchaufschäumer",
     letter:
-      "Dein alter war immer so schwach, wenn ich bei dir die Milch gemacht hab, und du hast dich zu Recht beschwert. Den hier hab ich getestet. Ganz sicher bin ich mir nicht, aber ich hoffe, er ist besser. Den ersten Cappuccino testest du bitte an mir.",
+      "Dein alter war immer so schwach, wenn ich bei dir die Milch gemacht hab, und du hast dich zu Recht beschwert. Den hier hab ich getestet. Ganz sicher bin ich mir nicht, aber ich hoffe, er ist besser.",
     quiz: {
       question:
         "Was schneidet man am Barbaratag und stellt es ins Wasser?",
@@ -667,7 +667,7 @@ const entries: Day[] = [
     motif: "tasche",
     giftName: "Coach-Tasche",
     letter:
-      "Das letzte Türchen: eine Tasche von Coach. Ich hoffe, du hast im Sommer viel Freude damit.\n\nIch hoffe, der Adventkalender hat dir gefallen. Ich bin froh, dass ich dich hab.\n\nAuf meinen Adventkalender nächstes Jahr freu ich mich übrigens jetzt schon.\n\nFrohe Weihnachten. Ich hab dich lieb, und ich freu mich, wenn du wieder da bist.",
+      "Das letzte Türchen: eine Tasche von Coach. Ich hoffe, du hast im Sommer viel Freude damit.\n\nIch hoffe, der Adventkalender hat dir gefallen. Ich bin froh, dass ich dich hab.\n\nAuf meinen Adventkalender nächstes Jahr freu ich mich übrigens jetzt schon.\n\nFrohe Weihnachten. Ich liebe dich, und ich freu mich, wenn du wieder da bist.",
     quiz: {
       question:
         "Was war hinter dem allerersten Türchen?",
