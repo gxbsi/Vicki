@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation"
-import QRCode from "qrcode"
 import PrintButton from "@/components/PrintButton"
 import { days } from "@/content/days"
 import { devUnlockAll, isPreviewMode } from "@/lib/preview"
+import { qrCardSvg } from "@/lib/qrCard"
 import { siteUrl } from "@/lib/site"
 
 export default async function DruckPage() {
@@ -11,26 +11,20 @@ export default async function DruckPage() {
   }
 
   const base = siteUrl()
-  const cards = await Promise.all(
-    days.map(async (d) => {
-      const url = `${base}/t/${d.token}`
-      const dataUrl = await QRCode.toDataURL(url, {
-        margin: 1,
-        width: 280,
-        errorCorrectionLevel: "M",
-        color: { dark: "#241c16", light: "#ffffff" },
-      })
-      return { ...d, url, dataUrl }
-    }),
-  )
+  const cards = days.map((d) => {
+    const url = `${base}/t/${d.token}`
+    const src = `data:image/svg+xml;utf8,${encodeURIComponent(qrCardSvg(d.day, url))}`
+    return { ...d, url, src }
+  })
 
   return (
     <main className="print-page">
       <header className="print-header no-print">
-        <h1>Druckbogen — 24 QR</h1>
+        <h1>Druckbogen — 24 QR-Karten</h1>
         <p>
-          Ausschneiden und auf die Päckchen. Die kleine Beschriftung ist nur für
-          dich. Die Codes führen zu: <strong>{base}</strong>
+          Ausschneiden und auf die Päckchen. Auf der Karte steht nur die
+          Türchen-Nummer; was drin ist, siehst du nur hier am Bildschirm, es
+          wird nicht mitgedruckt. Die Codes führen zu: <strong>{base}</strong>
         </p>
         <PrintButton />
       </header>
@@ -39,9 +33,8 @@ export default async function DruckPage() {
         {cards.map((card) => (
           <article key={card.token} className="print-card">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={card.dataUrl} alt={`QR Türchen ${card.day}`} />
-            <p className="num">{card.day}</p>
-            <p className="gift">
+            <img src={card.src} alt={`QR-Karte Türchen ${card.day}`} />
+            <p className="gift no-print">
               {card.giftName}
               {card.giftNote ? `, ${card.giftNote}` : ""}
             </p>

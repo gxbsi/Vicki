@@ -17,7 +17,7 @@ npm run dev
 http://localhost:3000/api/preview?s=kerze-2026&date=2026-12-01
 ```
 
-Oben erscheint eine Datumsleiste. Unter `/druck` liegen die 24 QR-Codes zum Ausschneiden, mit `node scripts/qr.mjs` landen sie als PNG im Ordner `qr/`.
+Oben erscheint eine Datumsleiste. Unter `/druck` liegen die 24 QR-Karten zum Ausschneiden (Kranz mit Türchen-Nummer, ohne Inhalt). Mit `node scripts/qr.mjs` landen sie als PNG im Ordner `qr/`, dazu zwei A4-Bögen (`bogen-1.png`, `bogen-2.png`) mit je zwölf Karten zu 50 × 67 mm.
 
 Die QR-Codes zeigen auf `NEXT_PUBLIC_SITE_URL` (lokal in `.env.local`). Setze außerdem `PREVIEW_SECRET` vor dem Deploy (siehe `.env.example`).
 
