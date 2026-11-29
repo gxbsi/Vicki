@@ -1,0 +1,2960 @@
+@import "tailwindcss";
+
+:root {
+  /* Weihnachtsrot */
+  --red-950: #2e0509;
+  --red-900: #3a060c;
+  --red-800: #5e0b15;
+  --red-700: #86131f;
+  --red: #a51822;
+  --red-bright: #cf2a33;
+  /* Tannengrün */
+  --green-900: #113726;
+  --green: #1f5a41;
+  --green-light: #2f7a58;
+  /* Papier und Gold */
+  --cream: #fbf1de;
+  --paper: #f8ecd6;
+  --gold: #e6b65a;
+  --gold-light: #f6dc9c;
+  --gold-deep: #b9832b;
+  --ink: #2c1612;
+  --ink-soft: rgba(44, 22, 18, 0.68);
+
+  --col: min(32rem, 100%);
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-pop: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --font-script: var(--font-script-face), "Cooper Black", Georgia, serif;
+  --font-body: var(--font-body-face), "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-num: var(--font-num-face), "Didot", "Bodoni 72", Georgia, serif;
+  --font-display: var(--font-body);
+  --tilt: 0deg;
+
+  /* Karte: jedes Türchen kann diese Farben über data-theme tauschen */
+  --card-bg: radial-gradient(120% 82% at 50% 0%, #fffaf0 0%, #f8ecd6 58%, #f0dfc2 100%);
+  --card-pattern: none;
+  --card-ink: var(--ink);
+  --card-soft: var(--ink-soft);
+  --card-accent: var(--red);
+  --card-line-a: rgba(165, 24, 34, 0.6);
+  --card-line-b: rgba(185, 131, 43, 0.65);
+  --card-tint: rgba(165, 24, 34, 0.05);
+  --card-edge: rgba(122, 70, 38, 0.24);
+  --card-pick: var(--green);
+  --card-pick-ink: #fff6e3;
+  --card-star: #c28a1e;
+  --card-hi: rgba(255, 255, 255, 0.7);
+  --scene-veil: transparent;
+}
+
+@theme inline {
+  --color-paper: var(--cream);
+  --color-ink: var(--ink);
+  --color-wax: var(--red);
+  --color-pine: var(--green);
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-body);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--red-900);
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--cream);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+.app-root {
+  position: relative;
+  min-height: 100dvh;
+  isolation: isolate;
+}
+
+/* ───────── Heiligabend-Himmel ───────── */
+
+.scene-defs {
+  position: absolute;
+}
+
+.winter-scene,
+.winter-snow-front {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.winter-scene {
+  z-index: 0;
+}
+
+.winter-snow-front {
+  z-index: 4;
+}
+
+/* Die Lichterkette hängt vor allem anderen, wie ein Rahmen am oberen Rand */
+.lights-layer {
+  position: fixed;
+  z-index: 5;
+  top: var(--safe-top);
+  left: 0;
+  right: 0;
+  height: 5.5rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.winter-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(64% 38% at 86% 8%, rgba(255, 196, 120, 0.26), transparent 62%),
+    radial-gradient(95% 50% at 50% 104%, rgba(255, 168, 110, 0.34), transparent 64%),
+    radial-gradient(130% 85% at 50% 42%, transparent 52%, rgba(26, 2, 5, 0.6) 100%),
+    linear-gradient(180deg, #33050b 0%, #5a0a14 30%, #84121e 62%, #9d1c28 100%);
+}
+
+.stars,
+.flakes {
+  position: absolute;
+  inset: 0;
+}
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #ffe9bd;
+  opacity: var(--o);
+  animation: twinkle var(--d) ease-in-out infinite;
+}
+
+.star.is-bright {
+  background: none;
+  border-radius: 0;
+  color: #ffe1a0;
+  animation-name: spark;
+}
+
+.shoot {
+  position: absolute;
+  top: 17%;
+  left: 72%;
+  width: 0;
+  height: 0;
+  transform: rotate(-24deg);
+}
+
+.shoot i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 120px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    #fff8e6,
+    rgba(255, 226, 160, 0.7) 16%,
+    rgba(255, 226, 160, 0) 100%
+  );
+  opacity: 0;
+  transform-origin: 0 50%;
+  animation: shoot 14s linear 4s infinite;
+}
+
+.moon {
+  position: absolute;
+  top: 3.4rem;
+  right: 1.4rem;
+  width: 7.4rem;
+  height: 7.4rem;
+}
+
+@media (max-width: 640px) {
+  .moon {
+    top: 3.1rem;
+    right: -0.4rem;
+    width: 4.9rem;
+    height: 4.9rem;
+  }
+}
+
+.moon-glow {
+  position: absolute;
+  inset: -60%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 224, 170, 0.5),
+    rgba(255, 210, 140, 0.16) 38%,
+    rgba(255, 210, 140, 0) 68%
+  );
+  animation: glow-breathe 6s ease-in-out infinite;
+}
+
+.moon-disc {
+  position: absolute;
+  inset: 20%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 32%, #fffdf4 0%, #fbeccb 48%, #ecd09a 82%);
+  box-shadow: inset -9px -7px 14px rgba(170, 110, 50, 0.3);
+}
+
+.crater {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(190, 140, 80, 0.26);
+}
+
+.crater.c1 {
+  width: 20%;
+  height: 20%;
+  left: 28%;
+  top: 46%;
+}
+
+.crater.c2 {
+  width: 11%;
+  height: 11%;
+  left: 54%;
+  top: 30%;
+}
+
+.crater.c3 {
+  width: 15%;
+  height: 12%;
+  left: 50%;
+  top: 62%;
+}
+
+.horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: min(46vh, 26rem);
+}
+
+.cabin-window {
+  fill: #ffd67a;
+  animation: candle 3.8s ease-in-out infinite;
+}
+
+.tree-star {
+  fill: #f6cf6e;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spark-soft 2.8s ease-in-out infinite;
+}
+
+.tree-light {
+  fill: var(--bulb);
+  animation: bulb-twinkle 2.4s ease-in-out infinite;
+}
+
+.tone-gold {
+  --bulb: #ffd36b;
+}
+
+.tone-white {
+  --bulb: #fff4d6;
+}
+
+.tone-green {
+  --bulb: #7fdc98;
+}
+
+.tone-rose {
+  --bulb: #ff9d8c;
+}
+
+.tone-red {
+  --bulb: #d8232f;
+}
+
+.flake {
+  position: absolute;
+  top: -10%;
+  display: block;
+  color: #fffaf1;
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.flake-dot {
+  border-radius: 50%;
+  background: #fffaf1;
+  box-shadow: 0 0 6px rgba(255, 244, 220, 0.5);
+}
+
+.flake-crystal svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Lichterkette */
+.lights {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: flex;
+  transform: translateX(-50%);
+}
+
+.lights-swag {
+  flex: none;
+  display: block;
+  width: 180px;
+  height: 60px;
+  overflow: visible;
+}
+
+.lights-wire {
+  fill: none;
+  stroke: #174a33;
+  stroke-width: 1.6;
+}
+
+.lights-nail {
+  fill: var(--gold);
+}
+
+.bulb {
+  animation: bulb-twinkle 3.2s ease-in-out infinite;
+}
+
+.bulb-socket {
+  fill: #174a33;
+}
+
+.bulb-glass {
+  fill: var(--bulb);
+}
+
+.bulb-spark {
+  fill: rgba(255, 255, 255, 0.75);
+}
+
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0.13;
+  mix-blend-mode: soft-light;
+}
+
+.page,
+.print-page {
+  position: relative;
+  z-index: 2;
+}
+
+/* ───────── Geschenkanhänger ───────── */
+
+.floating-pill-wrap {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.gift-tag {
+  pointer-events: auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--safe-top);
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 8px 10px rgba(26, 2, 5, 0.42));
+  animation:
+    tag-settle 2.6s cubic-bezier(0.3, 0.1, 0.3, 1) both,
+    tag-sway 6.5s ease-in-out 2.6s infinite;
+}
+
+.gift-tag-string {
+  position: relative;
+  z-index: 1;
+  width: 2px;
+  height: 2.7rem;
+  margin-bottom: -0.74rem;
+  border-radius: 1px;
+  background: repeating-linear-gradient(180deg, #fff3da 0 3px, var(--red-bright) 3px 6px);
+}
+
+.gift-tag-body {
+  position: relative;
+  padding: 1.25rem 1.2rem 0.55rem;
+  background: linear-gradient(180deg, #fff8e9, #f1e0c2);
+  color: var(--red);
+  font-family: var(--font-script);
+  font-size: 1.28rem;
+  line-height: 1.1;
+  white-space: nowrap;
+  clip-path: polygon(
+    1.05rem 0,
+    calc(100% - 1.05rem) 0,
+    100% 1.05rem,
+    100% 100%,
+    0 100%,
+    0 1.05rem
+  );
+  transition: transform 160ms var(--ease);
+}
+
+.gift-tag:active .gift-tag-body {
+  transform: scale(0.96);
+}
+
+.gift-tag-hole {
+  position: absolute;
+  top: 0.44rem;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: -0.25rem;
+  border-radius: 50%;
+  background: var(--red-800);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+
+/* ───────── Seite und Titel ───────── */
+
+.page {
+  width: min(var(--col), 100%);
+  margin: 0 auto;
+  padding: 0.2rem 1.05rem calc(8rem + var(--safe-bottom));
+}
+
+.page-hero {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1rem 0.15rem 1.5rem;
+}
+
+.page-hero > * {
+  animation: hero-in 0.8s var(--ease) both;
+}
+
+.page-hero > *:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.page-hero > *:nth-child(4) {
+  animation-delay: 0.5s;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--gold-light);
+}
+
+.eyebrow-star {
+  width: 0.62rem;
+  height: 0.62rem;
+  color: var(--gold);
+  animation: spark-soft 3s ease-in-out infinite;
+}
+
+.eyebrow-star:last-child {
+  animation-delay: 1.5s;
+}
+
+.brand-title {
+  margin: 0;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(3.5rem, 17.5vw, 5.2rem);
+  line-height: 1.08;
+  white-space: nowrap;
+}
+
+/* Goldprägung: die Schrift wird hineingeschrieben, dann wandert ein Lichtreflex */
+.brand-title-ink {
+  display: inline-block;
+  padding: 0.1em 0.12em 0.16em;
+  margin: 0 -0.12em -0.06em;
+  background: linear-gradient(
+    100deg,
+    #f0cb7c 0%,
+    #fff6de 20%,
+    #f5dca0 42%,
+    #fffaf0 56%,
+    #ecc270 78%,
+    #fff2d2 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 12px rgba(26, 2, 5, 0.5));
+  animation:
+    write-on 1.5s var(--ease) 0.2s both,
+    foil 8s ease-in-out 2s infinite;
+}
+
+.flourish {
+  display: block;
+  width: min(13rem, 64%);
+  height: auto;
+  overflow: visible;
+}
+
+.flourish-line {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.3s var(--ease) 1.1s forwards;
+}
+
+.flourish-star {
+  fill: var(--gold-light);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 0.6s var(--ease-pop) 0.95s both;
+}
+
+.hero-flourish {
+  margin-top: 0.1rem;
+}
+
+.display {
+  margin: 0;
+}
+
+.display {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 7.8vw, 2.3rem);
+  line-height: 1.14;
+  color: var(--cream);
+  text-wrap: balance;
+}
+
+.lead {
+  margin: 0.95rem 0 0;
+  max-width: 27ch;
+  font-size: 1.02rem;
+  line-height: 1.58;
+  color: rgba(251, 241, 222, 0.88);
+  text-wrap: pretty;
+}
+
+/* ───────── Karte aus Büttenpapier ───────── */
+
+.bezel-outer {
+  position: relative;
+  margin-top: 1.55rem;
+}
+
+.bezel-inner {
+  position: relative;
+  border-radius: 1rem;
+  background: var(--card-pattern), var(--card-bg);
+  color: var(--card-ink);
+  box-shadow:
+    0 24px 44px rgba(26, 2, 5, 0.5),
+    0 2px 0 var(--card-hi) inset;
+}
+
+.bezel-inner::before,
+.bezel-inner::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.bezel-inner::before {
+  inset: 0.5rem;
+  border: 1.5px solid var(--card-line-a);
+  border-radius: 0.62rem;
+}
+
+.bezel-inner::after {
+  inset: 0.8rem;
+  border: 1px solid var(--card-line-b);
+  border-radius: 0.38rem;
+}
+
+.bezel-inner .display {
+  color: var(--card-accent);
+}
+
+.bezel-inner .lead {
+  color: var(--card-soft);
+}
+
+.bezel-inner .lead {
+  margin-inline: auto;
+}
+
+/* ───────── Dorfweg ───────── */
+
+.path-wrap {
+  position: relative;
+  margin-top: 0.4rem;
+}
+
+/* Lichterkette von Dachspitze zu Dachspitze, hinter den Häusern */
+.chain,
+.path-list {
+  position: absolute;
+  inset: 0;
+}
+
+.chain {
+  z-index: 0;
+  pointer-events: none;
+}
+
+.chain-span {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+
+.chain-wire {
+  fill: none;
+  stroke: #1c5a3d;
+  stroke-width: 0.42;
+  stroke-linecap: round;
+}
+
+.chain-socket {
+  fill: #1c5a3d;
+}
+
+.chain-glass {
+  fill: var(--bulb);
+}
+
+.chain-a {
+  animation: chain-blink 2.6s ease-in-out infinite;
+}
+
+.chain-b {
+  animation: chain-blink 2.6s ease-in-out -1.3s infinite;
+}
+
+.chain-span.is-dark .chain-bulb {
+  animation: none;
+}
+
+.chain-span.is-dark .chain-halo {
+  display: none;
+}
+
+.chain-span.is-dark .chain-glass {
+  fill: #6a2a2c;
+}
+
+.path-list {
+  z-index: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.path-station {
+  position: absolute;
+  min-width: 0;
+}
+
+.path-station.is-today {
+  z-index: 2;
+  scroll-margin-top: 5.5rem;
+  scroll-margin-bottom: 2.5rem;
+}
+
+.hut-hit {
+  display: block;
+  width: 100%;
+}
+
+.path-link {
+  border-radius: 1.2rem;
+}
+
+.hut {
+  position: relative;
+  container-type: inline-size;
+  --tilt: 0deg;
+  transform: rotate(var(--tilt));
+  filter: drop-shadow(0 14px 14px rgba(26, 2, 5, 0.42));
+  transition: transform 240ms var(--ease);
+}
+
+.hut[data-tilt="l"] {
+  --tilt: -1.2deg;
+}
+
+.hut[data-tilt="r"] {
+  --tilt: 1.15deg;
+}
+
+.path-link:active .hut {
+  transform: rotate(var(--tilt)) scale(0.97);
+}
+
+.hut-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.hut-shadow {
+  fill: rgba(26, 2, 5, 0.3);
+}
+
+.hut-wall {
+  fill: #fbf1de;
+}
+
+.hut-plank {
+  fill: none;
+  stroke: rgba(122, 70, 38, 0.12);
+  stroke-width: 1;
+}
+
+.hut-eave {
+  fill: rgba(60, 20, 10, 0.16);
+}
+
+.hut-roof-face {
+  fill: #1f5a41;
+}
+
+.hut-chimney {
+  fill: #4a1a14;
+}
+
+.hut-snow,
+.hut-icicle {
+  fill: #fffaf1;
+}
+
+.hut-frame {
+  fill: var(--red);
+}
+
+.hut-sill {
+  fill: #8c111c;
+}
+
+.hut-glass {
+  fill: #ffd67a;
+}
+
+.hut-glow {
+  opacity: 0.6;
+}
+
+.hut-muntin {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+
+.hut-glint {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.hut-lights-wire {
+  fill: none;
+  stroke: #174a33;
+  stroke-width: 0.9;
+}
+
+.hut-bulb {
+  fill: var(--bulb);
+  stroke: rgba(60, 20, 10, 0.18);
+  stroke-width: 0.5;
+  animation: bulb-twinkle 2.8s ease-in-out infinite;
+}
+
+.hut-bulb.tone-gold {
+  --bulb: #f2b530;
+}
+
+.hut-bulb.tone-green {
+  --bulb: #2f9a5c;
+}
+
+.hut-bulb.tone-red {
+  --bulb: #e0303a;
+}
+
+.hut-star {
+  fill: #f2c865;
+  stroke: var(--gold-deep);
+  stroke-width: 0.6;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spark-soft 2.6s ease-in-out infinite;
+}
+
+/* Schleifen: Farben über Variablen */
+.bow-loop {
+  fill: var(--bow);
+}
+
+.bow-fold,
+.bow-tail {
+  fill: var(--bow-dark);
+}
+
+.bow-knot {
+  fill: var(--bow-light);
+}
+
+.hut-bow {
+  --bow: #c41f2b;
+  --bow-dark: #8c111c;
+  --bow-light: #e2434b;
+}
+
+.path-station:nth-child(3n) .hut-roof-face {
+  fill: #17482f;
+}
+
+.path-station:nth-child(3n + 1) .hut-roof-face {
+  fill: #256b4c;
+}
+
+.path-station:nth-child(4n + 2) .hut-wall {
+  fill: #f6e7cc;
+}
+
+/* Noch zu: das Haus schläft, kein Licht */
+.path-station.is-locked .hut-wall {
+  fill: #e0cdb3;
+}
+
+.path-station.is-locked .hut-roof-face {
+  fill: #1a4332;
+}
+
+.path-station.is-locked .hut-glass {
+  fill: #4a2a2c;
+}
+
+.path-station.is-locked .hut-frame {
+  fill: #74302d;
+}
+
+.path-station.is-locked .hut-muntin {
+  stroke: #74302d;
+}
+
+.path-station.is-locked .hut-glint {
+  opacity: 0.25;
+}
+
+.path-station.is-locked .hut-glow {
+  opacity: 0;
+}
+
+.path-station.is-locked .hut-num {
+  color: #8d7260;
+}
+
+.path-station.is-today .hut {
+  filter:
+    drop-shadow(0 16px 16px rgba(26, 2, 5, 0.45))
+    drop-shadow(0 0 20px rgba(255, 205, 110, 0.55));
+}
+
+.path-station.is-today .hut-glass {
+  animation: candle 3.2s ease-in-out infinite;
+}
+
+.path-station.is-today .hut-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glow-breathe 2.6s ease-in-out infinite;
+}
+
+.hut-label {
+  position: absolute;
+  left: 19%;
+  right: 19%;
+  top: 61.5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hut-num {
+  font-family: var(--font-num);
+  font-size: 17.5cqi;
+  line-height: 0.95;
+  color: var(--red);
+}
+
+.hut-occasion,
+.hut-status {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hut-occasion {
+  margin-top: 0.5cqi;
+  font-size: max(0.66rem, 7.4cqi);
+  line-height: 1.22;
+  color: #4a2c20;
+}
+
+.hut-status {
+  margin-top: 0.7cqi;
+  font-size: max(0.53rem, 5.9cqi);
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+
+.hut-status.is-now {
+  padding: 0.14em 0.75em 0.08em 0.9em;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff3da;
+}
+
+.hut-status.is-done-label {
+  color: var(--green);
+}
+
+.hut-status.is-wait {
+  color: #8a5a10;
+}
+
+.hut-status.is-shut {
+  color: #7d6453;
+}
+
+.hut-smoke {
+  position: absolute;
+  left: 70.5%;
+  top: 12%;
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.hut-smoke i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: rgba(255, 248, 236, 0.8);
+  animation: puff 2.6s ease-out infinite;
+}
+
+.hut-smoke i:nth-child(2) {
+  animation-delay: 0.85s;
+}
+
+.hut-smoke i:nth-child(3) {
+  animation-delay: 1.7s;
+}
+
+/* ───────── Türchen ───────── */
+
+.door-shell {
+  position: relative;
+  z-index: 1;
+  padding: 0 0 2rem;
+  text-align: center;
+}
+
+/* Dunkle Themen legen einen Schleier über Himmel und Dorf */
+.door-shell::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--scene-veil);
+  transition: opacity 0.9s ease;
+}
+
+.door-shell.is-revealed::before {
+  opacity: 1;
+}
+
+.door-loading {
+  min-height: 40vh;
+}
+
+.door-mast {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wreath {
+  position: relative;
+  width: clamp(11.5rem, 56vw, 14rem);
+  container-type: inline-size;
+  transform-origin: 50% 6%;
+  animation: wreath-sway 7s ease-in-out 1.6s infinite;
+}
+
+.wreath-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 12px 12px rgba(26, 2, 5, 0.45));
+}
+
+.wreath-leaf {
+  transform-origin: 0 0;
+  animation: leaf-in 0.5s var(--ease) both;
+}
+
+.wreath-leaf.tone-0 {
+  fill: #1f5a41;
+}
+
+.wreath-leaf.tone-1 {
+  fill: #2d7856;
+}
+
+.wreath-leaf.tone-2 {
+  fill: #164430;
+}
+
+.wreath-berry {
+  fill: #dc2832;
+}
+
+.wreath-berry-shine {
+  fill: rgba(255, 255, 255, 0.7);
+}
+
+.wreath-berry-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 0.45s var(--ease-pop) both;
+}
+
+.wreath-bow {
+  --bow: #e6b65a;
+  --bow-dark: #b9832b;
+  --bow-light: #f6dc9c;
+  transform-box: fill-box;
+  transform-origin: 50% 18%;
+  animation: pop 0.6s var(--ease-pop) 1.15s both;
+}
+
+.wreath-center {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100% * 220 / 236);
+  display: grid;
+  place-items: center;
+}
+
+.door-num {
+  margin: 0;
+  font-family: var(--font-num);
+  font-size: 41cqi;
+  line-height: 1;
+  color: #fff6e3;
+  text-shadow:
+    0 0.05em 0 rgba(26, 2, 5, 0.4),
+    0 0.2em 0.5em rgba(26, 2, 5, 0.45);
+}
+
+.door-occasion {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-script);
+  font-size: 1.55rem;
+  line-height: 1.15;
+  color: var(--gold-light);
+  text-shadow: 0 4px 12px rgba(26, 2, 5, 0.5);
+}
+
+/* Das Siegel ragt über die Kartenkante: der Anlass rückt dafür nach oben */
+.door-shell:has(.seal-wrap) .door-occasion {
+  margin-bottom: 0.95rem;
+}
+
+.door-mast-swap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+/* ───────── Christbaum: jede geöffnete Tür hängt eine Kugel auf ───────── */
+
+.tree-finish {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 1.2rem;
+}
+
+.star-tally {
+  position: relative;
+  margin: 0.6rem 0 0;
+  padding: 0.5rem 1.1rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 220, 156, 0.45);
+  background: rgba(58, 6, 12, 0.88);
+  font-size: 0.92rem;
+  color: var(--cream);
+}
+
+.star-tally strong {
+  color: var(--gold-light);
+}
+
+.xmas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: clamp(11rem, 54vw, 13rem);
+}
+
+.tree-finish .xmas {
+  width: min(17rem, 74%);
+}
+
+.xmas-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 12px 12px rgba(26, 2, 5, 0.42));
+}
+
+.xmas-ground-shadow {
+  fill: rgba(26, 2, 5, 0.28);
+}
+
+.xmas-trunk {
+  fill: #5a3220;
+}
+
+.xmas-tier-0 {
+  fill: #2c7655;
+}
+
+.xmas-tier-1 {
+  fill: #256b4c;
+}
+
+.xmas-tier-2 {
+  fill: #1f5a41;
+}
+
+.xmas-tier-3 {
+  fill: #194c36;
+}
+
+.xmas-shade {
+  fill: rgba(6, 26, 16, 0.2);
+}
+
+/* Schnee liegt nur auf dem äußeren Drittel der Zweige */
+.xmas-snow {
+  fill: none;
+  stroke: #fffaf1;
+  stroke-width: 4.2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.3 1;
+  stroke-dashoffset: -0.66;
+}
+
+.xmas-mound {
+  fill: #fffaf1;
+}
+
+.xmas-gift-a rect:first-child {
+  fill: #c41f2b;
+}
+
+.xmas-gift-a .xmas-gift-band {
+  fill: var(--gold);
+}
+
+.xmas-gift-b rect:first-child {
+  fill: #f6e8cf;
+}
+
+.xmas-gift-b .xmas-gift-band {
+  fill: #c41f2b;
+}
+
+.xmas-hook {
+  fill: rgba(8, 34, 22, 0.55);
+}
+
+.xmas-thread {
+  fill: none;
+  stroke: var(--gold-light);
+  stroke-width: 0.9;
+}
+
+.xmas-cap {
+  fill: var(--gold);
+}
+
+.xmas-shine {
+  fill: rgba(255, 255, 255, 0.75);
+}
+
+.xmas-bauble {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.xmas-bauble.is-drop {
+  animation: xmas-drop 1.25s cubic-bezier(0.3, 0.6, 0.3, 1) 1s both;
+}
+
+.xmas-ping {
+  fill: none;
+  stroke: var(--gold-light);
+  stroke-width: 1.6;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: xmas-ping 0.9s ease-out 1.55s both;
+}
+
+.xmas.is-cascade .xmas-bauble {
+  opacity: 0;
+}
+
+.xmas.is-cascade.is-inview .xmas-bauble {
+  animation: xmas-pop 0.5s var(--ease-pop) both;
+  animation-delay: calc(var(--i) * 95ms + 250ms);
+}
+
+.xmas-star {
+  fill: #6f5326;
+  stroke: #a8853e;
+  stroke-width: 1;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill 0.6s ease;
+}
+
+.xmas-star.is-lit {
+  fill: #ffd86b;
+  stroke: #fff0b8;
+  animation: spark-soft 2.6s ease-in-out infinite;
+}
+
+.xmas-star.is-lit.is-drop {
+  animation:
+    xmas-ignite 0.9s var(--ease-pop) 1s both,
+    spark-soft 2.6s ease-in-out 1.9s infinite;
+}
+
+.xmas-star-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glow-breathe 3.2s ease-in-out infinite;
+}
+
+.xmas-star-glow.is-drop {
+  animation:
+    pop 0.9s var(--ease) 1.1s both,
+    glow-breathe 3.2s ease-in-out 2s infinite;
+}
+
+.xmas-rays {
+  fill: none;
+  stroke: #ffe9a6;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.xmas-caption {
+  margin: 0.55rem 0 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--gold-light);
+  text-shadow: 0 2px 8px rgba(26, 2, 5, 0.6);
+}
+
+.tree-finish .xmas-caption {
+  max-width: min(19rem, 86vw);
+  padding: 0.5rem 1.1rem 0.45rem;
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.5;
+  border-radius: 1rem;
+  background: rgba(58, 6, 12, 0.88);
+  border: 1px solid rgba(246, 220, 156, 0.45);
+}
+
+.door-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  align-items: stretch;
+}
+
+.door-locked,
+.door-letter {
+  position: relative;
+  padding: 2.4rem 1.6rem 2.05rem;
+}
+
+.door-letter {
+  padding-top: 3.3rem;
+}
+
+/* Rotes Schleifenband über der Kartenkante */
+.ribbon-tab {
+  position: absolute;
+  z-index: 2;
+  top: -0.95rem;
+  left: 50%;
+  margin: 0;
+  padding: 0.5rem 1.8rem 0.42rem;
+  background: linear-gradient(180deg, #c01e2a, #97121e);
+  color: #fff3da;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - 0.6rem) 50%,
+    100% 100%,
+    0 100%,
+    0.6rem 50%
+  );
+  transform: translateX(-50%);
+  animation: unfurl 0.7s var(--ease) 0.45s both;
+}
+
+/* Quizfrage vor dem Auspacken */
+.door-quiz {
+  position: relative;
+  padding: 2.5rem 1.25rem 1.55rem;
+}
+
+.quiz-question {
+  margin: 0 auto;
+  max-width: 22ch;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(1.3rem, 5.6vw, 1.55rem);
+  line-height: 1.32;
+  color: var(--card-ink);
+  text-wrap: balance;
+}
+
+.quiz-worth {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin: 0.85rem 0 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--card-soft);
+}
+
+.star-row {
+  display: inline-flex;
+  gap: 0.16rem;
+}
+
+.star-pip {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: transparent;
+  stroke: var(--card-star);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  opacity: 0.4;
+  transition:
+    fill 260ms var(--ease),
+    opacity 260ms var(--ease);
+}
+
+.star-pip.is-on {
+  fill: var(--card-star);
+  opacity: 1;
+}
+
+.quiz-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+  margin-top: 1.15rem;
+}
+
+.quiz-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 4.9rem;
+  padding: 1.35rem 0.5rem 0.75rem;
+  border-radius: 0.8rem;
+  border: 1.5px solid var(--card-edge);
+  background: var(--card-tint);
+  color: var(--card-ink);
+  font-size: 0.98rem;
+  line-height: 1.25;
+  text-align: center;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  transition:
+    scale 140ms var(--ease),
+    background 200ms var(--ease),
+    border-color 200ms var(--ease),
+    color 200ms var(--ease),
+    box-shadow 200ms var(--ease),
+    opacity 300ms var(--ease);
+}
+
+.quiz-tile:active {
+  scale: 0.97;
+}
+
+.quiz-mark {
+  position: absolute;
+  top: 0.38rem;
+  left: 0.55rem;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-num);
+  font-size: 0.78rem;
+  line-height: 1;
+  color: var(--card-accent);
+}
+
+.quiz-mark svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.quiz-tile.is-wrong {
+  background: transparent;
+  border-style: dashed;
+  color: var(--card-soft);
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+.quiz-tile.is-right {
+  background: var(--card-pick);
+  border-color: var(--card-pick);
+  color: var(--card-pick-ink);
+  box-shadow: 0 9px 16px rgba(20, 4, 8, 0.24);
+  animation: pop 0.5s var(--ease-pop) both;
+}
+
+.quiz-tile.is-right .quiz-mark {
+  color: inherit;
+}
+
+.quiz-tile.is-faded {
+  opacity: 0.3;
+}
+
+.quiz-fact {
+  margin: 1.1rem auto 0;
+  max-width: 27ch;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--card-edge);
+  font-size: 1.04rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--card-ink);
+  text-wrap: pretty;
+}
+
+.quiz-go {
+  width: 100%;
+  margin-top: 1.05rem;
+  padding: 0.82rem 1rem 0.78rem;
+  border-radius: 0.8rem;
+  background: var(--card-pick);
+  color: var(--card-pick-ink);
+  font-size: 1.05rem;
+  box-shadow: 0 8px 16px rgba(20, 4, 8, 0.22);
+  transition: scale 140ms var(--ease);
+}
+
+.quiz-go:active {
+  scale: 0.98;
+}
+
+/* Geschenkpapier über dem Brief: mit dem Finger wegwischen */
+.door-letter.is-wrapped {
+  min-height: 19.5rem;
+}
+
+.door-letter .ribbon-tab {
+  z-index: 4;
+}
+
+.wrap {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1rem;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  transition:
+    opacity 0.5s ease,
+    transform 0.62s var(--ease);
+}
+
+.wrap:active {
+  cursor: grabbing;
+}
+
+.wrap.is-done {
+  opacity: 0;
+  transform: translateY(28px) rotate(2.5deg) scale(1.03);
+  pointer-events: none;
+}
+
+.wrap canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wrap-label {
+  position: absolute;
+  left: 50%;
+  top: 63%;
+  width: min(15.5rem, 84%);
+  padding: 1rem 1rem 0.85rem;
+  border-radius: 0.7rem;
+  background: linear-gradient(180deg, #fff8e9, #f1e0c2);
+  box-shadow: 0 10px 22px rgba(40, 4, 8, 0.38);
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s var(--ease);
+}
+
+.wrap-label.is-hidden {
+  opacity: 0;
+  transform: translate(-50%, -40%) scale(0.94);
+}
+
+.wrap-title {
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: clamp(1.55rem, 6.8vw, 1.95rem);
+  line-height: 1.12;
+  color: var(--red);
+}
+
+.wrap-text {
+  margin: 0.4rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+/* Fingerspitze, die zeigt, wie man wischt */
+.wrap-hint {
+  position: relative;
+  display: block;
+  height: 1.5rem;
+  margin-top: 0.55rem;
+}
+
+.wrap-hint::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(50% - 3rem);
+  right: calc(50% - 3rem);
+  border-top: 2px dashed rgba(165, 24, 34, 0.3);
+}
+
+.wrap-hint i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: -0.6rem;
+  border-radius: 50%;
+  border: 2px solid var(--red);
+  background: rgba(165, 24, 34, 0.16);
+  animation: wipe-hint 1.9s ease-in-out infinite;
+}
+
+/* Brief */
+.seal-wrap {
+  position: absolute;
+  z-index: 2;
+  top: -1.95rem;
+  left: 50%;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-left: -2.25rem;
+  filter: drop-shadow(0 6px 7px rgba(60, 5, 10, 0.42));
+}
+
+.seal {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.seal-wax {
+  fill: #a8171f;
+}
+
+.seal-well {
+  fill: #8c111c;
+  stroke: rgba(40, 0, 4, 0.22);
+  stroke-width: 1.5;
+}
+
+.seal-light {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.seal-letter {
+  font-family: var(--font-script);
+  font-size: 40px;
+  fill: #5a0a13;
+}
+
+.seal-letter-light {
+  fill: rgba(255, 255, 255, 0.22);
+}
+
+.gift-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.gift-for {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  text-transform: uppercase;
+  color: var(--card-soft);
+}
+
+.motif-badge {
+  display: grid;
+  place-items: center;
+  width: 5.2rem;
+  height: 5.2rem;
+  margin: 0.75rem 0 0.5rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--card-edge);
+  background: var(--card-tint);
+}
+
+.motif {
+  display: block;
+  width: 3.3rem;
+  height: 3.3rem;
+  overflow: visible;
+  color: var(--card-accent);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.motif-bold {
+  stroke-width: 5;
+}
+
+.motif-fill,
+.motif-glyph {
+  fill: currentColor;
+  stroke: none;
+}
+
+.motif-ghost {
+  opacity: 0.4;
+}
+
+.motif-dash {
+  stroke-dasharray: 3 4;
+}
+
+.motif-glyph {
+  font-family: var(--font-num);
+}
+
+.gift-name {
+  margin: 0;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 8.2vw, 2.35rem);
+  line-height: 1.12;
+  color: var(--card-accent);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.gift-note {
+  margin: 0.25rem 0 0;
+  font-size: 1rem;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--card-soft);
+}
+
+.letter-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 1.05rem;
+}
+
+.letter-body {
+  margin: 0 auto;
+  max-width: 28ch;
+  font-size: clamp(1.1rem, 4.6vw, 1.26rem);
+  line-height: 1.62;
+  color: var(--card-ink);
+  text-wrap: pretty;
+}
+
+.letter-word {
+  display: inline-block;
+}
+
+.letter-initial {
+  display: inline-block;
+  margin-right: 0.03em;
+  font-family: var(--font-script);
+  font-size: 1.85em;
+  line-height: 0.6;
+  vertical-align: -0.04em;
+  color: var(--card-accent);
+}
+
+/* Gutschein zum Einlösen */
+.voucher {
+  max-width: 17rem;
+  margin: 1.35rem auto 0;
+  padding: 0.95rem 1rem 0.9rem;
+  border-radius: 0.8rem;
+  border: 1.5px dashed var(--card-accent);
+  background: var(--card-tint);
+}
+
+.voucher-kicker {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  text-transform: uppercase;
+  color: var(--card-soft);
+}
+
+.voucher-title {
+  margin: 0.2rem 0 0.35rem;
+  font-family: var(--font-script);
+  font-size: 1.75rem;
+  line-height: 1.12;
+  color: var(--card-accent);
+}
+
+.voucher-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 1.04rem;
+  line-height: 1.45;
+  color: var(--card-ink);
+}
+
+.voucher-fine {
+  margin: 0.5rem 0 0;
+  font-size: 0.88rem;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--card-soft);
+}
+
+/* Kleine Liste, z. B. was in der Schachtel neu ist */
+.extras {
+  max-width: 19rem;
+  margin: 1.35rem auto 0;
+  padding: 0.9rem 1rem 0.95rem;
+  border-radius: 0.8rem;
+  border: 1px solid var(--card-edge);
+  background: var(--card-tint);
+  text-align: left;
+}
+
+.extras-title {
+  margin: 0 0 0.55rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--card-accent);
+}
+
+.extras ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.95rem;
+  line-height: 1.42;
+  color: var(--card-ink);
+}
+
+.extras strong {
+  color: var(--card-accent);
+}
+
+/* Sterne aus dem Quiz, unter dem Brief */
+.quiz-stars {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 1rem auto 0;
+  max-width: 26ch;
+  font-size: 0.95rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--card-soft);
+}
+
+.quiz-stars p {
+  margin: 0;
+}
+
+.quiz-stars .star-pip {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.letter-flourish {
+  width: 9rem;
+  margin: 1.4rem auto 0;
+}
+
+.letter-flourish .flourish-line {
+  stroke: var(--card-accent);
+  animation-delay: 1.5s;
+}
+
+.letter-flourish .flourish-star {
+  fill: var(--card-star);
+  animation-delay: 1.35s;
+}
+
+/* Kugel am Faden: noch zu */
+.bauble {
+  width: 4.4rem;
+  margin: -2.4rem auto 0.7rem;
+  transform-origin: 50% 0;
+  animation: bauble-swing 4.6s ease-in-out infinite;
+}
+
+.bauble-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 8px rgba(60, 5, 10, 0.3));
+}
+
+.bauble-thread {
+  fill: none;
+  stroke: var(--gold-deep);
+  stroke-width: 1.5;
+}
+
+.bauble-ring {
+  fill: none;
+  stroke: var(--gold-deep);
+  stroke-width: 2;
+}
+
+.bauble-cap {
+  fill: var(--gold);
+}
+
+.bauble-band,
+.bauble-zig {
+  fill: none;
+  stroke: var(--gold-light);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.bauble-shine {
+  fill: rgba(255, 255, 255, 0.4);
+}
+
+/* Sternenregen */
+.burst {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 46%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.burst-bit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  margin: -6px 0 0 -6px;
+}
+
+.burst-bit svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Kleines Etikett: bleibt lesbar, egal ob es über Himmel, Tannen oder Schnee liegt */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  align-self: center;
+  margin-top: 0.35rem;
+  padding: 0.55rem 1.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 220, 156, 0.55);
+  background: rgba(58, 6, 12, 0.88);
+  box-shadow: 0 8px 18px rgba(26, 2, 5, 0.35);
+  font-size: 1rem;
+  color: var(--cream);
+  transition: transform 160ms var(--ease);
+}
+
+.text-link::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-left: 1.5px solid var(--gold-light);
+  border-bottom: 1.5px solid var(--gold-light);
+  transform: rotate(45deg);
+}
+
+.text-link:active {
+  transform: scale(0.97);
+}
+
+.text-link.is-plain {
+  font-size: 0.9rem;
+  color: rgba(251, 241, 222, 0.9);
+}
+
+.text-link.is-plain::before {
+  display: none;
+}
+
+.text-link:disabled {
+  opacity: 0;
+}
+
+/* ───────── Themen: jede Karte in den Farben ihres Geschenks ───────── */
+
+.door-shell[data-theme="kraul"] {
+  --card-bg: radial-gradient(120% 82% at 50% 0%, #fcf9ff 0%, #efe6f8 58%, #e0d2ef 100%);
+  --card-ink: #2b1f3a;
+  --card-soft: rgba(43, 31, 58, 0.7);
+  --card-accent: #6b3fa0;
+  --card-line-a: rgba(107, 63, 160, 0.55);
+  --card-line-b: rgba(185, 131, 43, 0.6);
+  --card-tint: rgba(107, 63, 160, 0.07);
+  --card-edge: rgba(107, 63, 160, 0.26);
+  --card-pick: #6b3fa0;
+  --card-pick-ink: #fdf9ff;
+}
+
+.door-shell[data-theme="krimi"] {
+  --card-bg: linear-gradient(180deg, #2e1c36 0%, #1b1024 100%);
+  --card-pattern: repeating-linear-gradient(-45deg, #f2c94c 0 11px, #1a1220 11px 22px) 0 0 / 100% 0.42rem no-repeat;
+  --card-ink: #f3e9d8;
+  --card-soft: rgba(243, 233, 216, 0.74);
+  --card-accent: #f2c94c;
+  --card-line-a: rgba(242, 201, 76, 0.55);
+  --card-line-b: rgba(243, 233, 216, 0.2);
+  --card-tint: rgba(255, 255, 255, 0.06);
+  --card-edge: rgba(243, 233, 216, 0.24);
+  --card-pick: #f2c94c;
+  --card-pick-ink: #1c1124;
+  --card-star: #f2c94c;
+  --card-hi: rgba(255, 255, 255, 0.08);
+  --scene-veil: rgba(12, 6, 18, 0.58);
+}
+
+.door-shell[data-theme="curls"] {
+  --card-bg: radial-gradient(120% 82% at 50% 0%, #fcfef4 0%, #eaf3dc 58%, #d8e8c5 100%);
+  --card-ink: #1f3326;
+  --card-soft: rgba(31, 51, 38, 0.72);
+  --card-accent: #1b7a54;
+  --card-line-a: rgba(27, 122, 84, 0.5);
+  --card-line-b: rgba(226, 104, 78, 0.6);
+  --card-tint: rgba(27, 122, 84, 0.07);
+  --card-edge: rgba(27, 122, 84, 0.26);
+  --card-pick: #1b7a54;
+  --card-pick-ink: #f7fff4;
+  --card-star: #d9603f;
+}
+
+.door-shell[data-theme="kaffee"] {
+  --card-bg: radial-gradient(120% 82% at 50% 0%, #fdf6ea 0%, #f1e1c9 58%, #e3cba8 100%);
+  --card-ink: #33211a;
+  --card-soft: rgba(51, 33, 26, 0.7);
+  --card-accent: #7a4424;
+  --card-line-a: rgba(122, 68, 36, 0.55);
+  --card-line-b: rgba(185, 131, 43, 0.6);
+  --card-tint: rgba(122, 68, 36, 0.07);
+  --card-edge: rgba(122, 68, 36, 0.26);
+  --card-pick: #7a4424;
+  --card-pick-ink: #fff5e6;
+}
+
+.door-shell[data-theme="strick"] {
+  --card-pattern: repeating-linear-gradient(135deg, rgba(165, 24, 34, 0.055) 0 5px, transparent 5px 12px), repeating-linear-gradient(45deg, rgba(165, 24, 34, 0.055) 0 5px, transparent 5px 12px);
+  --card-pick: #a51822;
+  --card-pick-ink: #fff3da;
+}
+
+.door-shell[data-theme="wizard"] {
+  --card-bg: radial-gradient(120% 82% at 50% 0%, #2f2c80 0%, #1c1b55 58%, #0f0f33 100%);
+  --card-pattern: radial-gradient(circle at 12% 16%, rgba(246, 220, 156, 0.95) 0 1.2px, transparent 1.8px), radial-gradient(circle at 86% 9%, rgba(246, 220, 156, 0.9) 0 1.5px, transparent 2.1px), radial-gradient(circle at 72% 31%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.6px), radial-gradient(circle at 22% 52%, rgba(255, 255, 255, 0.55) 0 1px, transparent 1.6px), radial-gradient(circle at 91% 68%, rgba(246, 220, 156, 0.8) 0 1.2px, transparent 1.8px), radial-gradient(circle at 9% 86%, rgba(255, 255, 255, 0.6) 0 1.1px, transparent 1.7px);
+  --card-ink: #f4ecd6;
+  --card-soft: rgba(244, 236, 214, 0.76);
+  --card-accent: #f6cf6e;
+  --card-line-a: rgba(246, 207, 110, 0.6);
+  --card-line-b: rgba(244, 236, 214, 0.2);
+  --card-tint: rgba(255, 255, 255, 0.07);
+  --card-edge: rgba(246, 220, 156, 0.32);
+  --card-pick: #f6cf6e;
+  --card-pick-ink: #1b1a52;
+  --card-star: #f6cf6e;
+  --card-hi: rgba(255, 255, 255, 0.1);
+  --scene-veil: rgba(10, 10, 48, 0.5);
+}
+
+.door-shell[data-theme="hibiskus"] {
+  --card-bg: radial-gradient(120% 82% at 50% 0%, #fff6f9 0%, #fbdde7 58%, #f4c0d2 100%);
+  --card-ink: #4a1028;
+  --card-soft: rgba(74, 16, 40, 0.72);
+  --card-accent: #b3134f;
+  --card-line-a: rgba(179, 19, 79, 0.5);
+  --card-line-b: rgba(185, 131, 43, 0.55);
+  --card-tint: rgba(179, 19, 79, 0.06);
+  --card-edge: rgba(179, 19, 79, 0.25);
+  --card-pick: #b3134f;
+  --card-pick-ink: #fff5f8;
+}
+
+.door-shell[data-theme="frisch"] {
+  --card-bg: radial-gradient(120% 82% at 50% 0%, #f7fefe 0%, #dff3f3 58%, #c4e7e8 100%);
+  --card-pattern: radial-gradient(circle at 89% 12%, rgba(255, 255, 255, 0.85) 0 10px, transparent 11px), radial-gradient(circle at 80% 21%, rgba(255, 255, 255, 0.7) 0 5px, transparent 6px), radial-gradient(circle at 10% 78%, rgba(255, 255, 255, 0.75) 0 8px, transparent 9px), radial-gradient(circle at 17% 88%, rgba(255, 255, 255, 0.6) 0 4px, transparent 5px);
+  --card-ink: #10353a;
+  --card-soft: rgba(16, 53, 58, 0.72);
+  --card-accent: #0d7480;
+  --card-line-a: rgba(13, 116, 128, 0.5);
+  --card-line-b: rgba(13, 116, 128, 0.24);
+  --card-tint: rgba(13, 116, 128, 0.07);
+  --card-edge: rgba(13, 116, 128, 0.26);
+  --card-pick: #0d7480;
+  --card-pick-ink: #f2ffff;
+  --card-star: #0d7480;
+}
+
+.door-shell[data-theme="kueche"] {
+  --card-bg: linear-gradient(180deg, #fffaf0 0%, #fbefdc 100%);
+  --card-pattern: linear-gradient(90deg, rgba(190, 30, 45, 0.085) 50%, transparent 50%) 0 0 / 26px 26px, linear-gradient(rgba(190, 30, 45, 0.085) 50%, transparent 50%) 0 0 / 26px 26px;
+  --card-accent: #b3141f;
+  --card-pick: #b3141f;
+  --card-pick-ink: #fff3da;
+}
+
+.door-shell[data-theme="recht"] {
+  --card-bg: linear-gradient(180deg, #fffbd5 0%, #fbf1a8 100%);
+  --card-pattern: linear-gradient(90deg, transparent 2rem, rgba(200, 40, 50, 0.38) 2rem, rgba(200, 40, 50, 0.38) calc(2rem + 1.5px), transparent calc(2rem + 1.5px)), repeating-linear-gradient(180deg, transparent 0 27px, rgba(31, 58, 138, 0.15) 27px 28px);
+  --card-ink: #1d2a4a;
+  --card-soft: rgba(29, 42, 74, 0.72);
+  --card-accent: #1f3a8a;
+  --card-line-a: rgba(31, 58, 138, 0.45);
+  --card-line-b: rgba(31, 58, 138, 0.2);
+  --card-tint: rgba(255, 255, 255, 0.5);
+  --card-edge: rgba(31, 58, 138, 0.26);
+  --card-pick: #1f3a8a;
+  --card-pick-ink: #fffbe0;
+  --card-star: #1f3a8a;
+}
+
+.door-shell[data-theme="gold"] {
+  --card-bg: linear-gradient(160deg, #2a2011 0%, #120e08 55%, #211909 100%);
+  --card-pattern: linear-gradient(115deg, transparent 30%, rgba(241, 201, 101, 0.12) 42%, transparent 54%);
+  --card-ink: #f8e7b9;
+  --card-soft: rgba(248, 231, 185, 0.76);
+  --card-accent: #f1c965;
+  --card-line-a: rgba(241, 201, 101, 0.8);
+  --card-line-b: rgba(241, 201, 101, 0.3);
+  --card-tint: rgba(241, 201, 101, 0.08);
+  --card-edge: rgba(241, 201, 101, 0.36);
+  --card-pick: #f1c965;
+  --card-pick-ink: #1a1309;
+  --card-star: #f1c965;
+  --card-hi: rgba(255, 230, 160, 0.2);
+  --scene-veil: rgba(8, 5, 2, 0.45);
+}
+
+.door-shell[data-theme="zitrone"] {
+  --card-bg: radial-gradient(120% 82% at 50% 0%, #fffeed 0%, #fdf4b4 58%, #f7e57a 100%);
+  --card-ink: #2f3210;
+  --card-soft: rgba(47, 50, 16, 0.74);
+  --card-accent: #4a7410;
+  --card-line-a: rgba(74, 116, 16, 0.5);
+  --card-line-b: rgba(176, 122, 0, 0.5);
+  --card-tint: rgba(255, 255, 255, 0.45);
+  --card-edge: rgba(74, 116, 16, 0.3);
+  --card-pick: #4a7410;
+  --card-pick-ink: #fbffe9;
+  --card-star: #a36f00;
+}
+
+.door-shell[data-theme="twix"] {
+  --card-bg: radial-gradient(120% 82% at 50% 0%, #fdf0d6 0%, #efd09c 58%, #deb06e 100%);
+  --card-ink: #3b2010;
+  --card-soft: rgba(59, 32, 16, 0.74);
+  --card-accent: #7c3d10;
+  --card-line-a: rgba(124, 61, 16, 0.55);
+  --card-line-b: rgba(255, 244, 214, 0.75);
+  --card-tint: rgba(255, 248, 230, 0.4);
+  --card-edge: rgba(124, 61, 16, 0.3);
+  --card-pick: #7c3d10;
+  --card-pick-ink: #ffeccc;
+  --card-star: #7c3d10;
+}
+
+.door-shell[data-theme="spa"] {
+  --card-bg: radial-gradient(120% 82% at 50% 0%, #f8fdf9 0%, #e3f1e8 58%, #cde4d6 100%);
+  --card-ink: #1f3a31;
+  --card-soft: rgba(31, 58, 49, 0.72);
+  --card-accent: #2c7361;
+  --card-line-a: rgba(44, 115, 97, 0.5);
+  --card-line-b: rgba(214, 138, 128, 0.6);
+  --card-tint: rgba(44, 115, 97, 0.07);
+  --card-edge: rgba(44, 115, 97, 0.26);
+  --card-pick: #2c7361;
+  --card-pick-ink: #f4fffa;
+  --card-star: #cf7f73;
+}
+
+.door-shell[data-theme="purple"] {
+  --card-bg: radial-gradient(120% 82% at 50% 0%, #4d2c8a 0%, #2d1759 58%, #190c36 100%);
+  --card-pattern: linear-gradient(118deg, transparent 34%, rgba(214, 220, 240, 0.1) 44%, transparent 55%);
+  --card-ink: #f1eaff;
+  --card-soft: rgba(241, 234, 255, 0.76);
+  --card-accent: #d6bcff;
+  --card-line-a: rgba(214, 188, 255, 0.55);
+  --card-line-b: rgba(205, 210, 226, 0.34);
+  --card-tint: rgba(255, 255, 255, 0.07);
+  --card-edge: rgba(214, 188, 255, 0.32);
+  --card-pick: #d6bcff;
+  --card-pick-ink: #24104d;
+  --card-star: #f6dc9c;
+  --card-hi: rgba(255, 255, 255, 0.12);
+}
+
+.door-shell[data-theme="black"] {
+  --card-bg: linear-gradient(180deg, #151517 0%, #050506 100%);
+  --card-ink: #ece9e4;
+  --card-soft: rgba(236, 233, 228, 0.7);
+  --card-accent: #e3202f;
+  --card-line-a: rgba(227, 32, 47, 0.7);
+  --card-line-b: rgba(236, 233, 228, 0.16);
+  --card-tint: rgba(255, 255, 255, 0.05);
+  --card-edge: rgba(236, 233, 228, 0.22);
+  --card-pick: #e3202f;
+  --card-pick-ink: #fff;
+  --card-star: #e3202f;
+  --card-hi: rgba(255, 255, 255, 0.06);
+  --scene-veil: rgba(0, 0, 0, 0.74);
+}
+
+.door-shell[data-theme="glas"] {
+  --card-bg: linear-gradient(165deg, #fbfdfe 0%, #e6eef3 55%, #d1dfe8 100%);
+  --card-pattern: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, 0.8) 39%, transparent 45%, transparent 58%, rgba(255, 255, 255, 0.5) 60%, transparent 63%);
+  --card-ink: #1e2b36;
+  --card-soft: rgba(30, 43, 54, 0.72);
+  --card-accent: #2f6183;
+  --card-line-a: rgba(47, 97, 131, 0.45);
+  --card-line-b: rgba(47, 97, 131, 0.2);
+  --card-tint: rgba(47, 97, 131, 0.06);
+  --card-edge: rgba(47, 97, 131, 0.25);
+  --card-pick: #2f6183;
+  --card-pick-ink: #f4fbff;
+  --card-star: #2f6183;
+}
+
+.door-shell[data-theme="holz"] {
+  --card-bg: linear-gradient(180deg, #f4e4c7 0%, #e3c89e 100%);
+  --card-pattern: radial-gradient(circle at 85% 4.2rem, transparent 0 1.5rem, rgba(110, 66, 24, 0.2) 1.56rem 1.76rem, transparent 1.82rem), repeating-linear-gradient(92deg, rgba(120, 75, 31, 0.065) 0 2px, transparent 2px 9px);
+  --card-ink: #36210f;
+  --card-soft: rgba(54, 33, 15, 0.74);
+  --card-accent: #7a4b1f;
+  --card-line-a: rgba(122, 75, 31, 0.5);
+  --card-line-b: rgba(122, 75, 31, 0.25);
+  --card-tint: rgba(255, 248, 232, 0.45);
+  --card-edge: rgba(122, 75, 31, 0.28);
+  --card-pick: #7a4b1f;
+  --card-pick-ink: #fff3df;
+  --card-star: #7a4b1f;
+}
+
+.door-shell[data-theme="cocktail"] {
+  --card-bg: linear-gradient(180deg, #fff4d2 0%, #ffd3aa 50%, #ffb5ab 100%);
+  --card-ink: #4a1230;
+  --card-soft: rgba(74, 18, 48, 0.76);
+  --card-accent: #c21f5b;
+  --card-line-a: rgba(194, 31, 91, 0.5);
+  --card-line-b: rgba(18, 130, 125, 0.5);
+  --card-tint: rgba(255, 255, 255, 0.4);
+  --card-edge: rgba(194, 31, 91, 0.3);
+  --card-pick: #c21f5b;
+  --card-pick-ink: #fff6f0;
+  --card-star: #12827d;
+}
+
+.door-shell[data-theme="finale"] {
+  --card-bg: radial-gradient(120% 82% at 50% 0%, #fffbf2 0%, #f6e8cf 58%, #e9d0a8 100%);
+  --card-pattern: linear-gradient(118deg, transparent 40%, rgba(255, 255, 255, 0.55) 47%, transparent 54%);
+  --card-ink: #2e1d12;
+  --card-soft: rgba(46, 29, 18, 0.72);
+  --card-accent: #8a5527;
+  --card-line-a: rgba(185, 131, 43, 0.95);
+  --card-line-b: rgba(138, 85, 39, 0.5);
+  --card-tint: rgba(138, 85, 39, 0.06);
+  --card-edge: rgba(138, 85, 39, 0.26);
+  --card-pick: #8a5527;
+  --card-pick-ink: #fff6e6;
+}
+
+/* ───────── Vorschau-Leiste ───────── */
+
+.preview-bar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.55rem 0.85rem;
+  background: rgba(26, 2, 5, 0.92);
+  color: var(--cream);
+  font-family: system-ui, sans-serif;
+  font-size: 0.75rem;
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(246, 220, 156, 0.18);
+}
+
+.preview-bar-label {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.preview-bar-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.preview-bar-field input {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0.4rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  color-scheme: dark;
+  padding: 0.2rem 0.35rem;
+  font: inherit;
+}
+
+.preview-bar-days {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.preview-bar-days button {
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.72rem;
+}
+
+.preview-bar-days button.is-active {
+  background: var(--gold-light);
+  color: var(--ink);
+  border-color: transparent;
+}
+
+.preview-bar-link,
+.preview-bar-exit {
+  margin-left: auto;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.preview-bar-exit {
+  margin-left: 0;
+}
+
+/* ───────── Druckbogen ───────── */
+
+.print-page {
+  background: white;
+  color: #111;
+  min-height: 100dvh;
+  padding: 1.5rem;
+}
+
+.print-header {
+  margin-bottom: 1.5rem;
+}
+
+.print-header h1 {
+  font-family: var(--font-body);
+  font-size: 1.8rem;
+  margin: 0 0 0.35rem;
+  color: #111;
+}
+
+.print-header p {
+  margin: 0;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.print-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 1.1rem;
+}
+
+.print-card {
+  border: 1px dashed #ccc;
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  text-align: center;
+  break-inside: avoid;
+  background: white;
+}
+
+.print-card img {
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.print-card .num {
+  font-family: var(--font-num);
+  font-size: 1.5rem;
+  margin: 0.35rem 0 0.15rem;
+}
+
+.print-card .gift {
+  font-size: 0.65rem;
+  line-height: 1.3;
+  color: #666;
+  margin: 0;
+}
+
+.print-open {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.7rem;
+  color: #a51822;
+  text-decoration: underline;
+}
+
+.app-root:has(.print-page) {
+  background: white;
+}
+
+.app-root:has(.print-page) .winter-scene,
+.app-root:has(.print-page) .winter-snow-front,
+.app-root:has(.print-page) .lights-layer,
+.app-root:has(.print-page) .film-grain {
+  display: none;
+}
+
+.app-root:has(.print-page) .gift-tag {
+  filter: none;
+  animation: none;
+}
+
+.app-root:has(.print-page) .gift-tag-body {
+  background: #f6ecd9;
+}
+
+/* ───────── Bewegung ───────── */
+
+@keyframes fall {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(var(--drift), 110vh, 0) rotate(var(--spin));
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: var(--o);
+  }
+  50% {
+    opacity: calc(var(--o) * 0.28);
+  }
+}
+
+@keyframes spark {
+  0%,
+  100% {
+    opacity: var(--o);
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    opacity: calc(var(--o) * 0.3);
+    transform: scale(0.55) rotate(45deg);
+  }
+}
+
+@keyframes spark-soft {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.78);
+  }
+}
+
+@keyframes shoot {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scaleX(0.3);
+  }
+  1.2% {
+    opacity: 1;
+  }
+  6% {
+    opacity: 0;
+    transform: translateX(-320px) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-320px) scaleX(1);
+  }
+}
+
+@keyframes bulb-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  42% {
+    opacity: 0.34;
+  }
+  58% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes chain-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.32;
+  }
+}
+
+@keyframes xmas-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-70px) rotate(0deg);
+  }
+  10% {
+    opacity: 1;
+  }
+  42% {
+    transform: translateY(0) rotate(0deg);
+  }
+  56% {
+    transform: translateY(0) rotate(16deg);
+  }
+  70% {
+    transform: translateY(0) rotate(-10deg);
+  }
+  84% {
+    transform: translateY(0) rotate(5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes xmas-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes xmas-ping {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+@keyframes xmas-ignite {
+  0% {
+    transform: scale(0.4) rotate(-40deg);
+    fill: #6f5326;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    fill: #ffd86b;
+  }
+}
+
+@keyframes candle {
+  0%,
+  100% {
+    fill: #ffd67a;
+  }
+  22% {
+    fill: #fff0b8;
+  }
+  40% {
+    fill: #ffcb62;
+  }
+  64% {
+    fill: #ffe9a6;
+  }
+  82% {
+    fill: #ffd06c;
+  }
+}
+
+@keyframes glow-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes puff {
+  0% {
+    transform: translate(0, 0) scale(0.55);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(5px, -18px) scale(1.3);
+    opacity: 0;
+  }
+}
+
+@keyframes tag-settle {
+  0% {
+    transform: translateY(-110%) rotate(10deg);
+  }
+  22% {
+    transform: translateY(0) rotate(-7deg);
+  }
+  42% {
+    transform: rotate(4.5deg);
+  }
+  62% {
+    transform: rotate(-2.6deg);
+  }
+  82% {
+    transform: rotate(1.2deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes tag-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(1.5deg);
+  }
+  75% {
+    transform: rotate(-1.5deg);
+  }
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes write-on {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes foil {
+  0%,
+  100% {
+    background-position: 0% 0;
+  }
+  50% {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes leaf-in {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes wreath-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(1.4deg);
+  }
+  75% {
+    transform: rotate(-1.4deg);
+  }
+}
+
+@keyframes unfurl {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.25);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+  }
+}
+
+@keyframes wipe-hint {
+  0%,
+  100% {
+    transform: translateX(-2.8rem);
+  }
+  50% {
+    transform: translateX(2.8rem);
+  }
+}
+
+@keyframes bauble-swing {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@media (hover: hover) {
+  .path-link:hover .hut {
+    transform: rotate(calc(var(--tilt) * -0.6)) translateY(-6px);
+  }
+
+  .path-link:active .hut {
+    transform: rotate(var(--tilt)) translateY(-1px) scale(0.98);
+  }
+
+  .path-link:hover .hut-bulb {
+    animation-duration: 0.9s;
+  }
+
+  .quiz-tile:not(:disabled):hover {
+    border-color: var(--card-accent);
+  }
+
+  .gift-tag:hover .gift-tag-body {
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-hero > *,
+  .brand-title-ink,
+  .flake,
+  .star,
+  .shoot i,
+  .moon-glow,
+  .bulb,
+  .tree-light,
+  .tree-star,
+  .cabin-window,
+  .eyebrow-star,
+  .gift-tag,
+  .hut-smoke i,
+  .chain-a,
+  .chain-b,
+  .hut-bulb,
+  .hut-star,
+  .path-station.is-today .hut-glass,
+  .path-station.is-today .hut-glow,
+  .xmas-bauble.is-drop,
+  .xmas.is-cascade.is-inview .xmas-bauble,
+  .xmas-ping,
+  .xmas-star.is-lit,
+  .xmas-star.is-lit.is-drop,
+  .xmas-star-glow,
+  .xmas-star-glow.is-drop,
+  .wreath,
+  .wreath-leaf,
+  .wreath-berry-pop,
+  .wreath-bow,
+  .ribbon-tab,
+  .wrap-hint i,
+  .bauble,
+  .flourish-star,
+  .quiz-tile.is-right {
+    animation: none;
+  }
+
+  .flourish-line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .flake {
+    top: var(--rest);
+  }
+
+  .xmas.is-cascade .xmas-bauble {
+    opacity: 1;
+  }
+
+  .path-link,
+  .gift-tag-body,
+  .quiz-tile,
+  .quiz-go,
+  .star-pip,
+  .hut {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .preview-bar {
+    background: var(--red-950);
+    backdrop-filter: none;
+  }
+}
+
+@media print {
+  .winter-scene,
+  .winter-snow-front,
+  .lights-layer,
+  .film-grain,
+  .floating-pill-wrap,
+  .preview-bar,
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body,
+  .app-root,
+  .print-page {
+    background: white !important;
+    color: #111 !important;
+  }
+
+  .print-page {
+    padding: 0;
+  }
+
+  .print-card {
+    border-color: #999;
+  }
+}

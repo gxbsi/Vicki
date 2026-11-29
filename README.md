@@ -1,24 +1,30 @@
-# Liebe Vicki
+# Für Vicki — Advent 2026
 
-Mobile Liebes-Rätsel-Website für Vicki — Ticket nach Grado.
+Privater Handy-Adventskalender: 24 Türchen am Weg, Datumssperre (Europe/Vienna). Hinter jedem Türchen: erst eine Quizfrage rund um Advent und Weihnachten (verrät nichts über das Geschenk), dann auspacken, dann der Brief in den Farben des Geschenks.
 
 ## Starten
 
 ```bash
 npm install
-npm run dev -- --host
+npm run dev
 ```
 
-Öffne die URL am Handy im gleichen WLAN (Vite zeigt z.B. `http://192.168.x.x:5173`).
+## Vorschau (nur für dich)
 
-## Code
+Öffne:
 
-Der PIN ist euer Jahrestag: **2611** (26.11.).
-
-## Build / Deploy
-
-```bash
-npm run build
+```
+http://localhost:3000/api/preview?s=kerze-2026&date=2026-12-01
 ```
 
-Ordner `dist/` auf Vercel, Netlify oder ähnlich hochladen — dann hat Vicki einen Link ohne dein Notebook.
+Oben erscheint eine Datumsleiste. Unter `/druck` liegen die 24 QR-Codes zum Ausschneiden, mit `node scripts/qr.mjs` landen sie als PNG im Ordner `qr/`.
+
+Die QR-Codes zeigen auf `NEXT_PUBLIC_SITE_URL` (lokal in `.env.local`). Setze außerdem `PREVIEW_SECRET` vor dem Deploy (siehe `.env.example`).
+
+## Inhalte
+
+Alles steht in `src/content/days.ts`. Tage tauschen: nur die Zahl bei `day` ändern, der `token` bleibt beim Päckchen.
+
+## Für Vicki
+
+Sie öffnet die Startseite oder scannt den QR auf dem Päckchen. Ohne Vorschau-Cookie gilt das echte Wiener Datum.

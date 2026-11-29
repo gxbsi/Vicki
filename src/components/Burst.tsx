@@ -1,104 +1,72 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useMemo } from 'react'
+"use client"
 
-type Particle = {
-  id: number
-  x: number
-  y: number
-  rotate: number
-  scale: number
-  delay: number
-  char: string
-  color: string
-}
+import { motion } from "motion/react"
 
-type Props = {
-  active: boolean
-  count?: number
-  originX?: string
-  originY?: string
-  chars?: string[]
-  colors?: string[]
-  className?: string
-}
+const COLORS = ["#f6dc9c", "#e6b65a", "#fff8ec", "#cf2a33", "#2f7a58"]
 
-const DEFAULT_CHARS = ['♥', '✦', '·', '♡']
-const DEFAULT_COLORS = ['#e87a9a', '#f2b8c8', '#8bb4e8', '#faf6f8', '#c45d7a']
+const PARTICLES = Array.from({ length: 26 }, (_, i) => {
+  // goldener Winkel: gleichmäßig verteilt, ohne nach Raster auszusehen
+  const angle = i * 2.39996 - Math.PI / 2
+  const reach = 70 + ((i * 37) % 80)
+  return {
+    id: i,
+    x: Math.cos(angle) * reach,
+    y: Math.sin(angle) * reach * 0.9,
+    fall: 40 + ((i * 13) % 50),
+    spin: (i % 2 === 0 ? 1 : -1) * (120 + ((i * 29) % 200)),
+    size: 7 + ((i * 5) % 9),
+    color: COLORS[i % COLORS.length],
+    kind: i % 3,
+    delay: (i % 6) * 0.018,
+    duration: 1.05 + ((i * 7) % 5) * 0.11,
+  }
+})
 
-export default function Burst({
-  active,
-  count = 18,
-  originX = '50%',
-  originY = '50%',
-  chars = DEFAULT_CHARS,
-  colors = DEFAULT_COLORS,
-  className = '',
-}: Props) {
-  const reduced = useReducedMotion()
-
-  const particles = useMemo<Particle[]>(() => {
-    if (reduced) return []
-    return Array.from({ length: count }, (_, i) => {
-      const angle = (Math.PI * 2 * i) / count + (i % 3) * 0.2
-      const dist = 60 + (i % 5) * 28
-      return {
-        id: i,
-        x: Math.cos(angle) * dist,
-        y: Math.sin(angle) * dist - 20,
-        rotate: (i % 2 === 0 ? 1 : -1) * (40 + (i % 7) * 18),
-        scale: 0.7 + (i % 4) * 0.25,
-        delay: (i % 6) * 0.02,
-        char: chars[i % chars.length],
-        color: colors[i % colors.length],
-      }
-    })
-  }, [count, chars, colors, reduced])
-
+/** Sternenregen aus der Mitte des Elternelements. Einmalig, dann unsichtbar. */
+export default function Burst() {
   return (
-    <div
-      className={`burst ${className}`}
-      aria-hidden="true"
-      style={{
-        position: 'absolute',
-        left: originX,
-        top: originY,
-        width: 0,
-        height: 0,
-        pointerEvents: 'none',
-        zIndex: 20,
-      }}
-    >
-      <AnimatePresence>
-        {active &&
-          particles.map((p) => (
-            <motion.span
-              key={p.id}
-              initial={{ opacity: 0, x: 0, y: 0, scale: 0.2, rotate: 0 }}
-              animate={{
-                opacity: [0, 1, 0],
-                x: p.x,
-                y: p.y,
-                scale: p.scale,
-                rotate: p.rotate,
-              }}
-              exit={{ opacity: 0 }}
-              transition={{
-                duration: 0.85,
-                delay: p.delay,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              style={{
-                position: 'absolute',
-                color: p.color,
-                fontSize: 14 + (p.id % 3) * 4,
-                left: 0,
-                top: 0,
-              }}
-            >
-              {p.char}
-            </motion.span>
-          ))}
-      </AnimatePresence>
-    </div>
+    <span className="burst" aria-hidden="true">
+      {PARTICLES.map((p) => (
+        <motion.span
+          key={p.id}
+          className="burst-bit"
+          style={{ width: p.size, height: p.size, color: p.color }}
+          initial={{ x: 0, y: 0, scale: 0, rotate: 0, opacity: 1 }}
+          animate={{
+            x: [0, p.x, p.x * 1.12],
+            y: [0, p.y, p.y + p.fall],
+            scale: [0, 1.15, 0.7],
+            rotate: [0, p.spin * 0.6, p.spin],
+            opacity: [1, 1, 0],
+          }}
+          transition={{
+            duration: p.duration,
+            delay: p.delay,
+            times: [0, 0.38, 1],
+            ease: ["easeOut", "easeIn"],
+          }}
+        >
+          {p.kind === 0 ? (
+            <svg viewBox="0 0 24 24">
+              <path
+                fill="currentColor"
+                d="M12 0c.9 6.6 4.5 10.2 12 12-7.5 1.8-11.1 5.4-12 12-.9-6.6-4.5-10.2-12-12 7.5-1.8 11.1-5.4 12-12z"
+              />
+            </svg>
+          ) : p.kind === 1 ? (
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="6" fill="currentColor" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24">
+              <path
+                fill="currentColor"
+                d="M12 1l3.1 7.4 8 .7-6.1 5.2 1.9 7.8L12 17.9 5.1 22.1l1.9-7.8L.9 9.1l8-.7z"
+              />
+            </svg>
+          )}
+        </motion.span>
+      ))}
+    </span>
   )
 }
